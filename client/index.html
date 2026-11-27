@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Oscar Johansson, systemutvecklare i Borås. C#, .NET, backend och AI." />
+    <meta name="theme-color" content="#09090b" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Oscar Johansson · Portfölj</title>
+  </head>
+  <body>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <header class="nav">
+      <a href="#top" class="mark" aria-label="Till toppen">OJ<span>.</span></a>
+      <nav>
+        <a href="#projekt">Projekt</a>
+        <a href="#om">Om mig</a>
+        <a href="#kontakt">Kontakt</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section id="hero" class="hero">
+        <p id="hero-meta" class="eyebrow">&nbsp;</p>
+        <div id="hero-a11y" class="sr-only"></div>
+        <div id="hero-flow" class="flow" aria-hidden="true"></div>
+        <div class="hero-actions">
+          <a class="btn primary" href="#projekt">Se projekten</a>
+          <a class="btn" href="#kontakt">Kontakta mig</a>
+          <a class="btn ghost" data-github target="_blank" rel="noopener">GitHub ↗</a>
+          <span id="drag-hint" class="hint">Dra i klotet, texten flyttar sig</span>
+        </div>
+      </section>
+
+      <section id="projekt" class="section">
+        <header class="section-head reveal">
+          <span class="index">01</span>
+          <h2>Projekt</h2>
+          <p>Egna projekt, examensarbete, uppdrag och kursuppgifter.</p>
+        </header>
+        <div id="project-filter" class="filter reveal" role="toolbar" aria-label="Filtrera projekt"></div>
+        <div id="project-grid" class="grid"></div>
+      </section>
+
+      <section id="om" class="section">
+        <header class="section-head reveal">
+          <span class="index">02</span>
+          <h2>Om mig</h2>
+        </header>
+        <div class="about reveal">
+          <div id="about-text" class="about-text"></div>
+          <ol id="timeline" class="timeline"></ol>
+        </div>
+        <div id="skills" class="skills reveal"></div>
+      </section>
+
+      <section id="kontakt" class="section contact">
+        <header class="section-head reveal">
+          <span class="index">03</span>
+          <h2>Hör av dig.</h2>
+          <p>Jag söker juniora roller inom C#/.NET, fullstack och AI i Borås och Göteborg. Mejla <a data-email="text"></a> eller skriv här.</p>
+        </header>
+        <form id="contact-form" class="form reveal" novalidate>
+          <label>
+            <span>Namn</span>
+            <input name="name" autocomplete="name" required maxlength="100" />
+            <small class="field-error" data-error-for="name"></small>
+          </label>
+          <label>
+            <span>E-post</span>
+            <input name="email" type="email" autocomplete="email" required maxlength="200" />
+            <small class="field-error" data-error-for="email"></small>
+          </label>
+          <label class="wide">
+            <span>Meddelande</span>
+            <textarea name="message" rows="5" required minlength="10" maxlength="5000"></textarea>
+            <small class="field-error" data-error-for="message"></small>
+          </label>
+          <label class="hp" aria-hidden="true">Lämna tomt <input name="website" tabindex="-1" autocomplete="off" /></label>
+          <div class="form-foot wide">
+            <button class="btn primary" type="submit">Skicka</button>
+            <p id="contact-status" class="status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>© <span id="year"></span> Oscar Johansson</span>
+      <span>ASP.NET Core · three.js · Pretext</span>
+      <span><a data-github target="_blank" rel="noopener">GitHub</a> · <a data-email>E-post</a></span>
+    </footer>
+
+    <noscript><p class="noscript">Sidan behöver JavaScript. Mejla oscar.carl.johansson@gmail.com.</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

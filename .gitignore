@@ -1,0 +1,13 @@
+bin/
+obj/
+publish/
+node_modules/
+src/Portfolio.Api/wwwroot/
+src/Portfolio.Api/App_Data/
+*.db
+*.db-shm
+*.db-wal
+.vs/
+.idea/
+*.user
+appsettings.*.local.json

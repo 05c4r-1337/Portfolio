@@ -1,0 +1,130 @@
+{
+  "profile": {
+    "name": "Oscar Johansson",
+    "role": "Systemutvecklare · C# / .NET · AI",
+    "location": "Borås",
+    "email": "oscar.carl.johansson@gmail.com",
+    "github": "https://github.com/05c4r-1337",
+    "intro": "Jag bygger backend och plattformar i C# och .NET, med ASP.NET, Entity Framework, SQL, Docker och Linux som vardag. Jag har också använt språkmodeller i praktiken: en RAG-baserad chatbot för e-handel och ett multiagentsystem som dokumenterar C#-kod automatiskt. Jag pluggar systemarkitektur med inriktning mot programutveckling vid Högskolan i Borås och har 7,5 hp kvar till kandidatexamen.",
+    "about": [
+      "Objektorienterad utveckling och systemtänk är grunden i det jag gör. Mest kod skriver jag i C# och .NET, men jag jobbar också i React och TypeScript när ett projekt behöver en klient.",
+      "Vid sidan av studierna har jag jobbat som montör på Parker Hannifin sedan 2022, nu som konsult via NearYou. Där har jag lärt mig att jobba efter ritningar och tydliga kvalitetskrav, och att det jag lämnar ifrån mig påverkar nästa led."
+    ]
+  },
+  "projects": [
+    {
+      "id": "naromradet",
+      "title": "Närområdet",
+      "kind": "Eget projekt",
+      "period": "2026 –",
+      "summary": "En webbapp i ASP.NET Core där man söker en adress och utforskar närområdet på en interaktiv karta, med kartlager för befolkningsstatistik, skolor och polisens utsatta områden. Klienten är byggd i React och Leaflet med Vite. Backend importerar GeoJSON och OpenStreetMap-data, och adresser geokodas och autokompletteras mot Nominatim och Photon. Data lagras med Entity Framework Core och inloggning sker med ASP.NET Identity.",
+      "tags": ["C#", "ASP.NET Core", "EF Core", "React", "Leaflet", "GeoJSON"],
+      "url": null,
+      "featured": true
+    },
+    {
+      "id": "hermorah",
+      "title": "Hermorah",
+      "kind": "Examensarbete",
+      "period": "Vår 2026",
+      "summary": "Ett multiagentsystem med språkmodeller som dokumenterar C#- och Python-kod automatiskt. En orkestrerare samordnar fem agenter för skrivande, granskning, formatering av granskningen, faktakontroll mot källkoden och utdata, i en iterativ loop. Källkoden parsas med tree-sitter. Modellerna (Llama 3.1 8B och Gemma) körs lokalt via Ollama, och kvaliteten på dokumentationen utvärderades med LLM-as-a-Judge. Jag skrev det mesta av koden och ansvarade för arkitekturen.",
+      "tags": ["C#", "Python", "Ollama", "LLM", "Multiagent", "tree-sitter"],
+      "url": "https://github.com/05c4r-1337/Hermorah",
+      "featured": true
+    },
+    {
+      "id": "viskanna",
+      "title": "ViskAnna",
+      "kind": "Uppdrag · Viskan System",
+      "period": "2025 – 2026",
+      "summary": "En AI-chatbot för e-handel, gjord med Viskan System som uppdragsgivare. Jag var projektledare och byggde RAG-tjänsten i C#/ASP.NET. Den indexerar produkter, kunder, ordrar och sajtens navigering i Weaviate och klassificerar varje fråga för att välja mellan semantisk vektorsökning och en strukturerad SQL-fråga. Ollama sköter generering och inbäddningar, allt körs i Docker. Jag byggde också chattfönstret i React och en modell i Python som förutspår dagligt ordervärde.",
+      "tags": ["C#", "ASP.NET", "RAG", "Weaviate", "Ollama", "Docker", "scikit-learn"],
+      "url": null,
+      "featured": true
+    },
+    {
+      "id": "jobbagent",
+      "title": "Jobbagent",
+      "kind": "Eget projekt",
+      "period": "2026 –",
+      "summary": "En personlig jobbagent i Python som varje dag hämtar jobbannonser via JobTech JobSearch API och distansjobb via öppna API:er. Annonserna sparas i SQLite och poängsätts efter hur väl de matchar mitt CV, med en kort motivering och en daglig sammanfattning via Telegram. Byggd med Claude Code utifrån en projektbrief som jag skrev, och verifierad med tester i pytest.",
+      "tags": ["Python", "SQLite", "pytest", "Claude Code", "REST-API"],
+      "url": null,
+      "featured": false
+    },
+    {
+      "id": "cordfileportal",
+      "title": "cordFilePortal",
+      "kind": "Eget projekt",
+      "period": "2026",
+      "summary": "Filöverföring mellan mina egna enheter, med en privat Discord-kanal som transport. Byggd i Flutter för Android, Windows och Linux. Filerna delas upp i bitar, krypteras med AES-256-GCM och laddas upp via Discords REST-API. Övriga enheter får nya filer direkt via Discords websocket-gateway. Kärnan är ett fristående Dart-paket med tester.",
+      "tags": ["Dart", "Flutter", "WebSocket", "AES-256-GCM"],
+      "url": "https://github.com/05c4r-1337/cordFilePortal",
+      "featured": false
+    },
+    {
+      "id": "esp32",
+      "title": "WiFi-termometer",
+      "kind": "Eget projekt",
+      "period": "2026",
+      "summary": "En ESP32 med en DS18B20-sensor och firmware i C++ som exponerar ett JSON-API med mätvärden, historik, larmgränser sparade i flash och stöd för deep sleep. En Flutter-app för Android och Windows hittar enheten via mDNS och läser av den över det lokala nätverket.",
+      "tags": ["C++", "ESP32", "Flutter", "mDNS"],
+      "url": "https://github.com/05c4r-1337/esp32-Termometer",
+      "featured": false
+    },
+    {
+      "id": "townsquare",
+      "title": "TownSquare",
+      "kind": "Kursuppgift",
+      "period": "2025",
+      "summary": "En webbapp i ASP.NET MVC och Entity Framework med SQL Server, där användare kan söka, skapa och anmäla sig till lokala evenemang. Den har inloggning med ASP.NET Identity, en administratörsroll, notiser vid anmälan och väderprognos för kommande evenemang.",
+      "tags": ["C#", "ASP.NET MVC", "EF", "SQL Server", "Identity"],
+      "url": "https://github.com/05c4r-1337/TownSquare_",
+      "featured": false
+    },
+    {
+      "id": "vattenpass",
+      "title": "Vattenpass",
+      "kind": "Kursuppgift",
+      "period": "2025",
+      "summary": "En mobilapp i .NET MAUI och C# enligt MVVM, som använder telefonens accelerometer som vattenpass. Grafiken ritas med SkiaSharp.",
+      "tags": ["C#", ".NET MAUI", "MVVM", "SkiaSharp"],
+      "url": "https://github.com/05c4r-1337/VattenpassMobilIndv",
+      "featured": false
+    },
+    {
+      "id": "ml-labb",
+      "title": "Tillämpad maskininlärning",
+      "kind": "Kursuppgift",
+      "period": "2026",
+      "summary": "Klassificering (Titanic) och regression (California Housing) med kNN, beslutsträd, Random Forest och Gradient Boosting i scikit-learn, enligt CRISP-DM. Modellerna jämfördes med F1, R² och RMSE.",
+      "tags": ["Python", "scikit-learn", "pandas", "Jupyter"],
+      "url": "https://github.com/05c4r-1337/Labb1Maskin",
+      "featured": false
+    },
+    {
+      "id": "bookeasy",
+      "title": "BookEasy",
+      "kind": "Kursuppgift",
+      "period": "2026",
+      "summary": "Ett bokningsgränssnitt för rum i React och Vite, med komponenter för rumskort, filtrering, bokningsformulär och bokningslista.",
+      "tags": ["React", "JavaScript", "Vite"],
+      "url": "https://github.com/05c4r-1337/BookEasy",
+      "featured": false
+    }
+  ],
+  "skills": [
+    { "category": "Språk", "items": ["C#", "Python", "TypeScript", "JavaScript", "SQL", "C++", "C", "Dart", "HTML/CSS"] },
+    { "category": "Backend", "items": [".NET", "ASP.NET Core", "ASP.NET MVC", "Entity Framework", "ASP.NET Identity", "REST-API", "WebSocket"] },
+    { "category": "AI & data", "items": ["RAG", "LLM-integration", "Ollama", "Weaviate", "scikit-learn", "pandas", "NumPy", "Jupyter"] },
+    { "category": "Frontend & appar", "items": ["React", "Blazor", "Vite", "Leaflet", "Flutter", ".NET MAUI", "MVVM"] },
+    { "category": "Databaser", "items": ["SQL Server", "SQLite", "Weaviate"] },
+    { "category": "Verktyg & arbetssätt", "items": ["Git", "Docker", "Linux", "CI/CD", "Jira", "Agilt arbete", "Claude Code", "pytest"] }
+  ],
+  "timeline": [
+    { "when": "2026 –", "what": "Montör, konsult via NearYou", "where": "Parker Hannifin, Borås" },
+    { "when": "2023 –", "what": "Systemarkitektur, programutveckling (kandidat)", "where": "Högskolan i Borås" },
+    { "when": "2022 – 2026", "what": "Montör, timanställd och sommarjobb", "where": "Parker Hannifin, Borås" },
+    { "when": "2018 – 2021", "what": "Teknikprogrammet, informations- och medieteknik", "where": "Sven Eriksonsgymnasiet, Borås" }
+  ]
+}
