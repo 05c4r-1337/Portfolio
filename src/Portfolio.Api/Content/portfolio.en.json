@@ -1,0 +1,131 @@
+{
+  "profile": {
+    "name": "Oscar Johansson",
+    "role": "Software developer · C# / .NET · AI",
+    "location": "Borås, Sweden",
+    "email": "oscar.carl.johansson@gmail.com",
+    "github": "https://github.com/05c4r-1337",
+    "intro": "I build backends and platforms in C# and .NET with ASP.NET, Entity Framework, SQL, Docker and Linux. I have also put language models to practical use: a RAG-based chatbot for e-commerce and a multi-agent system that documents C# code automatically. I have studied systems architecture with a focus on software development at the University of Borås.",
+    "about": [
+      "Object-oriented development and systems thinking are the foundation of what I do. Most of my code is in C# and .NET, but I also work in React and TypeScript when a project needs a client.",
+      "Alongside my studies I have worked in assembly at Parker Hannifin since 2022, now as a consultant through NearYou. There I have learned to work from drawings and to clear quality requirements, and that what I hand over affects the next person in line.",
+      "In my spare time I fly FPV drones, freestyle. Hence the drone at the top."
+    ]
+  },
+  "projects": [
+    {
+      "id": "naromradet",
+      "title": "Närområdet",
+      "kind": "Personal project",
+      "period": "2026 –",
+      "summary": "A web app in ASP.NET Core where you search for an address and explore the surrounding area on an interactive map, with layers for population statistics, schools and the areas the Swedish police classify as vulnerable. The client is built in React and Leaflet with Vite. The backend imports GeoJSON and OpenStreetMap data, and addresses are geocoded and autocompleted using Nominatim and Photon. Data is stored with Entity Framework Core and login is handled by ASP.NET Identity.",
+      "tags": ["C#", "ASP.NET Core", "EF Core", "React", "Leaflet", "GeoJSON"],
+      "url": null,
+      "featured": true
+    },
+    {
+      "id": "hermorah",
+      "title": "Hermorah",
+      "kind": "Degree project",
+      "period": "Spring 2026",
+      "summary": "A multi-agent system that uses language models to document C# and Python code automatically. An orchestrator coordinates five agents for writing, reviewing, formatting the review, fact-checking against the source code and output, in an iterative loop. The source code is parsed with tree-sitter. The models (Llama 3.1 8B and Gemma) run locally through Ollama, and the quality of the documentation was evaluated with LLM-as-a-Judge. I wrote most of the code and was responsible for the architecture.",
+      "tags": ["C#", "Python", "Ollama", "LLM", "Multi-agent", "tree-sitter"],
+      "url": "https://github.com/05c4r-1337/Hermorah",
+      "featured": true
+    },
+    {
+      "id": "viskanna",
+      "title": "ViskAnna",
+      "kind": "Client work · Viskan System",
+      "period": "2025 – 2026",
+      "summary": "An AI chatbot for e-commerce, made with Viskan System as the client. I was project manager and built the RAG service in C#/ASP.NET. It indexes products, customers, orders and the site's navigation in Weaviate, and classifies each question to choose between semantic vector search and a structured SQL query. Ollama handles generation and embeddings, and everything runs in Docker. I also built the chat window in React and a model in Python that predicts daily order value.",
+      "tags": ["C#", "ASP.NET", "RAG", "Weaviate", "Ollama", "Docker", "scikit-learn"],
+      "url": null,
+      "featured": true
+    },
+    {
+      "id": "jobbagent",
+      "title": "Jobbagent",
+      "kind": "Personal project",
+      "period": "2026 –",
+      "summary": "A personal job-hunting agent in Python that fetches job ads every day through the JobTech JobSearch API, and remote jobs through open APIs. The ads are stored in SQLite and scored by how well they match my CV, with a short explanation and a daily summary via Telegram. Built with Claude Code from a project brief I wrote, and verified with tests in pytest.",
+      "tags": ["Python", "SQLite", "pytest", "Claude Code", "REST API"],
+      "url": null,
+      "featured": false
+    },
+    {
+      "id": "cordfileportal",
+      "title": "cordFilePortal",
+      "kind": "Personal project",
+      "period": "2026",
+      "summary": "File transfer between my own devices, using a private Discord channel as the transport. Built in Flutter for Android, Windows and Linux. Files are split into chunks, encrypted with AES-256-GCM and uploaded through Discord's REST API. The other devices receive new files immediately through Discord's websocket gateway. The core is a standalone Dart package with tests.",
+      "tags": ["Dart", "Flutter", "WebSocket", "AES-256-GCM"],
+      "url": "https://github.com/05c4r-1337/cordFilePortal",
+      "featured": false
+    },
+    {
+      "id": "esp32",
+      "title": "WiFi thermometer",
+      "kind": "Personal project",
+      "period": "2026",
+      "summary": "An ESP32 with a DS18B20 sensor and firmware in C++ that exposes a JSON API with readings, history, alarm limits stored in flash and support for deep sleep. A Flutter app for Android and Windows finds the device via mDNS and reads it over the local network.",
+      "tags": ["C++", "ESP32", "Flutter", "mDNS"],
+      "url": "https://github.com/05c4r-1337/esp32-Termometer",
+      "featured": false
+    },
+    {
+      "id": "townsquare",
+      "title": "TownSquare",
+      "kind": "Coursework",
+      "period": "2025",
+      "summary": "A web app in ASP.NET MVC and Entity Framework with SQL Server, where users can search for, create and sign up for local events. It has login with ASP.NET Identity, an administrator role, notifications on sign-up and weather forecasts for upcoming events.",
+      "tags": ["C#", "ASP.NET MVC", "EF", "SQL Server", "Identity"],
+      "url": "https://github.com/05c4r-1337/TownSquare_",
+      "featured": false
+    },
+    {
+      "id": "vattenpass",
+      "title": "Spirit level",
+      "kind": "Coursework",
+      "period": "2025",
+      "summary": "A mobile app in .NET MAUI and C#, following MVVM, that uses the phone's accelerometer as a spirit level. The graphics are drawn with SkiaSharp.",
+      "tags": ["C#", ".NET MAUI", "MVVM", "SkiaSharp"],
+      "url": "https://github.com/05c4r-1337/VattenpassMobilIndv",
+      "featured": false
+    },
+    {
+      "id": "ml-labb",
+      "title": "Applied machine learning",
+      "kind": "Coursework",
+      "period": "2026",
+      "summary": "Classification (Titanic) and regression (California Housing) with kNN, decision trees, Random Forest and Gradient Boosting in scikit-learn, following CRISP-DM. The models were compared using F1, R² and RMSE.",
+      "tags": ["Python", "scikit-learn", "pandas", "Jupyter"],
+      "url": "https://github.com/05c4r-1337/Labb1Maskin",
+      "featured": false
+    },
+    {
+      "id": "bookeasy",
+      "title": "BookEasy",
+      "kind": "Coursework",
+      "period": "2026",
+      "summary": "A room booking interface in React and Vite, with components for room cards, filtering, a booking form and a booking list.",
+      "tags": ["React", "JavaScript", "Vite"],
+      "url": "https://github.com/05c4r-1337/BookEasy",
+      "featured": false
+    }
+  ],
+  "skills": [
+    { "category": "Languages", "items": ["C#", "Python", "TypeScript", "JavaScript", "SQL", "C++", "C", "Dart", "HTML/CSS"] },
+    { "category": "Backend", "items": [".NET", "ASP.NET Core", "ASP.NET MVC", "Entity Framework", "ASP.NET Identity", "REST APIs", "WebSocket"] },
+    { "category": "AI & data", "items": ["RAG", "LLM integration", "Ollama", "Weaviate", "scikit-learn", "pandas", "NumPy", "Jupyter"] },
+    { "category": "Frontend & apps", "items": ["React", "Blazor", "Vite", "Leaflet", "Flutter", ".NET MAUI", "MVVM"] },
+    { "category": "Databases", "items": ["SQL Server", "SQLite", "Weaviate"] },
+    { "category": "Tools & ways of working", "items": ["Git", "Docker", "Linux", "CI/CD", "Jira", "Agile", "Claude Code", "pytest"] }
+  ],
+  "timeline": [
+    { "when": "2026 –", "what": "Assembly worker, consultant through NearYou", "where": "Parker Hannifin, Borås" },
+    { "when": "2023 –", "what": "Systems architecture, software development (bachelor's)", "where": "University of Borås" },
+    { "when": "2022 – 2026", "what": "Assembly worker, hourly and summer jobs", "where": "Parker Hannifin, Borås" },
+    { "when": "2018 – 2021", "what": "Upper secondary technology programme, information and media technology", "where": "Sven Eriksonsgymnasiet, Borås" }
+  ]
+}

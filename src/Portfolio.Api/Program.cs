@@ -69,26 +69,26 @@ var api = app.MapGroup("/api");
 
 api.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 
-api.MapGet("/portfolio", (ContentStore content) => Results.Ok(content.Current));
+api.MapGet("/portfolio", (ContentStore content, string? lang) => Results.Ok(content.For(lang)));
 
-api.MapGet("/projects", (ContentStore content, string? tag) =>
+api.MapGet("/projects", (ContentStore content, string? tag, string? lang) =>
 {
-    var projects = content.Current.Projects;
+    var projects = content.For(lang).Projects;
     return Results.Ok(string.IsNullOrWhiteSpace(tag)
         ? projects
         : projects.Where(p => p.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)).ToList());
 });
 
-api.MapGet("/projects/{id}", (ContentStore content, string id) =>
-    content.Current.Projects.FirstOrDefault(p => p.Id == id) is { } p ? Results.Ok(p) : Results.NotFound());
+api.MapGet("/projects/{id}", (ContentStore content, string id, string? lang) =>
+    content.For(lang).Projects.FirstOrDefault(p => p.Id == id) is { } p ? Results.Ok(p) : Results.NotFound());
 
-api.MapPost("/contact", async (ContactRequest req, PortfolioDbContext db, HttpContext http, ILogger<Program> log) =>
+api.MapPost("/contact", async (ContactRequest req, string? lang, PortfolioDbContext db, HttpContext http, ILogger<Program> log) =>
 {
     // Bots fill the hidden field; pretend it worked.
     if (!string.IsNullOrEmpty(req.Website))
         return Results.Accepted();
 
-    var errors = ContactValidator.Validate(req);
+    var errors = ContactValidator.Validate(req, lang);
     if (errors.Count > 0)
         return Results.ValidationProblem(errors);
 
@@ -128,20 +128,21 @@ app.Run();
 
 public static class ContactValidator
 {
-    public static Dictionary<string, string[]> Validate(ContactRequest req)
+    public static Dictionary<string, string[]> Validate(ContactRequest req, string? lang = null)
     {
+        var english = string.Equals(lang, "en", StringComparison.OrdinalIgnoreCase);
         var errors = new Dictionary<string, string[]>();
         var name = req.Name?.Trim() ?? "";
         var email = req.Email?.Trim() ?? "";
         var message = req.Message?.Trim() ?? "";
 
         if (name.Length is 0 or > 100)
-            errors["name"] = ["Skriv ditt namn (högst 100 tecken)."];
+            errors["name"] = [english ? "Enter your name (at most 100 characters)." : "Skriv ditt namn (högst 100 tecken)."];
         if (email.Length > 200 || !MailAddress.TryCreate(email, out var addr) || addr.Address != email
             || !email[(email.IndexOf('@') + 1)..].Contains('.'))
-            errors["email"] = ["Ange en giltig e-postadress."];
+            errors["email"] = [english ? "Enter a valid email address." : "Ange en giltig e-postadress."];
         if (message.Length is < 10 or > 5000)
-            errors["message"] = ["Meddelandet ska vara mellan 10 och 5000 tecken."];
+            errors["message"] = [english ? "The message must be between 10 and 5000 characters." : "Meddelandet ska vara mellan 10 och 5000 tecken."];
         return errors;
     }
 }

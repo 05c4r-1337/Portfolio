@@ -5,10 +5,11 @@
     "location": "Borås",
     "email": "oscar.carl.johansson@gmail.com",
     "github": "https://github.com/05c4r-1337",
-    "intro": "Jag bygger backend och plattformar i C# och .NET, med ASP.NET, Entity Framework, SQL, Docker och Linux som vardag. Jag har också använt språkmodeller i praktiken: en RAG-baserad chatbot för e-handel och ett multiagentsystem som dokumenterar C#-kod automatiskt. Jag pluggar systemarkitektur med inriktning mot programutveckling vid Högskolan i Borås och har 7,5 hp kvar till kandidatexamen.",
+    "intro": "Jag bygger backend och plattformar i C# och .NET med ASP.NET, Entity Framework, SQL, Docker och Linux. Jag har också använt språkmodeller i praktiken: en RAG-baserad chatbot för e-handel och ett multiagentsystem som dokumenterar C#-kod automatiskt. Jag har pluggat systemarkitektur med inriktning mot programutveckling vid Högskolan i Borås.",
     "about": [
       "Objektorienterad utveckling och systemtänk är grunden i det jag gör. Mest kod skriver jag i C# och .NET, men jag jobbar också i React och TypeScript när ett projekt behöver en klient.",
-      "Vid sidan av studierna har jag jobbat som montör på Parker Hannifin sedan 2022, nu som konsult via NearYou. Där har jag lärt mig att jobba efter ritningar och tydliga kvalitetskrav, och att det jag lämnar ifrån mig påverkar nästa led."
+      "Vid sidan av studierna har jag jobbat som montör på Parker Hannifin sedan 2022, nu som konsult via NearYou. Där har jag lärt mig att jobba efter ritningar och tydliga kvalitetskrav, och att det jag lämnar ifrån mig påverkar nästa led.",
+      "På fritiden flyger jag FPV-drönare, freestyle. Därav drönaren högst upp."
     ]
   },
   "projects": [

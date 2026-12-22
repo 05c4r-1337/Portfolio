@@ -1,59 +1,74 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using Portfolio.Api.Models;
 
 namespace Portfolio.Api.Services;
 
 /// <summary>
-/// Loads Content/portfolio.json once and reloads it when the file changes,
+/// Loads the content files, one per language, and reloads a file when it changes,
 /// so the site text can be edited without restarting the server.
 /// </summary>
 public sealed class ContentStore : IDisposable
 {
+    public const string DefaultLanguage = "sv";
+
+    private static readonly Dictionary<string, string> Files = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [DefaultLanguage] = "portfolio.json",
+        ["en"] = "portfolio.en.json",
+    };
+
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
     };
 
-    private readonly string _path;
+    private readonly string _dir;
     private readonly ILogger<ContentStore> _log;
     private readonly FileSystemWatcher? _watcher;
-    private volatile PortfolioContent _content;
+    private readonly ConcurrentDictionary<string, PortfolioContent> _content = new(StringComparer.OrdinalIgnoreCase);
 
     public ContentStore(IWebHostEnvironment env, ILogger<ContentStore> log)
     {
         _log = log;
-        _path = Path.Combine(env.ContentRootPath, "Content", "portfolio.json");
-        _content = Load(_path);
+        _dir = Path.Combine(env.ContentRootPath, "Content");
+        foreach (var (language, file) in Files)
+            _content[language] = Load(Path.Combine(_dir, file));
 
         try
         {
-            _watcher = new FileSystemWatcher(Path.GetDirectoryName(_path)!, Path.GetFileName(_path))
+            _watcher = new FileSystemWatcher(_dir, "portfolio*.json")
             {
                 NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size,
                 EnableRaisingEvents = true,
             };
-            _watcher.Changed += (_, _) => Reload();
+            _watcher.Changed += (_, e) => Reload(e.FullPath);
         }
         catch (Exception ex)
         {
-            _log.LogWarning(ex, "Could not watch {Path}; edits need a restart", _path);
+            _log.LogWarning(ex, "Could not watch {Path}; edits need a restart", _dir);
         }
     }
 
-    public PortfolioContent Current => _content;
+    /// <summary>Content in the given language, or in Swedish if it is missing or unknown.</summary>
+    public PortfolioContent For(string? language) =>
+        language is not null && _content.TryGetValue(language, out var content) ? content : _content[DefaultLanguage];
 
-    private void Reload()
+    private void Reload(string path)
     {
+        var language = Files.FirstOrDefault(f => f.Value == Path.GetFileName(path)).Key;
+        if (language is null)
+            return;
         try
         {
             Thread.Sleep(50); // editors write in several steps
-            _content = Load(_path);
-            _log.LogInformation("Reloaded {Path}", _path);
+            _content[language] = Load(path);
+            _log.LogInformation("Reloaded {Path}", path);
         }
         catch (Exception ex)
         {
-            _log.LogError(ex, "Kept previous content; {Path} is invalid", _path);
+            _log.LogError(ex, "Kept previous content; {Path} is invalid", path);
         }
     }
 
