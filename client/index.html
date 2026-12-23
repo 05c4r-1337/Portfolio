@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Oscar Johansson, systemutvecklare i Borås. C#, .NET, backend och AI." />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#0b0a09" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Oscar Johansson · Portfölj</title>
   </head>
@@ -12,11 +12,12 @@
     <canvas id="scene" aria-hidden="true"></canvas>
 
     <header class="nav">
-      <a href="#top" class="mark" aria-label="Till toppen">OJ<span>.</span></a>
+      <a href="#top" class="mark" aria-label="Till toppen" data-i18n-label="toTop">OJ<span>.</span></a>
       <nav>
-        <a href="#projekt">Projekt</a>
-        <a href="#om">Om mig</a>
-        <a href="#kontakt">Kontakt</a>
+        <a href="#projekt" data-i18n="navProjects">Projekt</a>
+        <a href="#om" data-i18n="navAbout">Om mig</a>
+        <a href="#kontakt" data-i18n="navContact">Kontakt</a>
+        <button id="lang" type="button" lang="en" aria-label="Switch to English" data-i18n-label="switchLang">EN</button>
       </nav>
     </header>
 
@@ -26,27 +27,27 @@
         <div id="hero-a11y" class="sr-only"></div>
         <div id="hero-flow" class="flow" aria-hidden="true"></div>
         <div class="hero-actions">
-          <a class="btn primary" href="#projekt">Se projekten</a>
-          <a class="btn" href="#kontakt">Kontakta mig</a>
+          <a class="btn primary" href="#projekt" data-i18n="seeProjects">Se projekten</a>
+          <a class="btn" href="#kontakt" data-i18n="contactMe">Kontakta mig</a>
           <a class="btn ghost" data-github target="_blank" rel="noopener">GitHub ↗</a>
-          <span id="drag-hint" class="hint">Dra i klotet, texten flyttar sig</span>
+          <button id="trick" class="hint" type="button" data-i18n="trick">Klicka för ett trick, eller dra i drönaren</button>
         </div>
       </section>
 
       <section id="projekt" class="section">
         <header class="section-head reveal">
           <span class="index">01</span>
-          <h2>Projekt</h2>
-          <p>Egna projekt, examensarbete, uppdrag och kursuppgifter.</p>
+          <h2 data-i18n="projects">Projekt</h2>
+          <p data-i18n="projectsIntro">Egna projekt, examensarbete, uppdrag och kursuppgifter.</p>
         </header>
-        <div id="project-filter" class="filter reveal" role="toolbar" aria-label="Filtrera projekt"></div>
+        <div id="project-filter" class="filter reveal" role="toolbar" aria-label="Filtrera projekt" data-i18n-label="filterLabel"></div>
         <div id="project-grid" class="grid"></div>
       </section>
 
       <section id="om" class="section">
         <header class="section-head reveal">
           <span class="index">02</span>
-          <h2>Om mig</h2>
+          <h2 data-i18n="about">Om mig</h2>
         </header>
         <div class="about reveal">
           <div id="about-text" class="about-text"></div>
@@ -58,28 +59,28 @@
       <section id="kontakt" class="section contact">
         <header class="section-head reveal">
           <span class="index">03</span>
-          <h2>Hör av dig.</h2>
-          <p>Jag söker juniora roller inom C#/.NET, fullstack och AI i Borås och Göteborg. Mejla <a data-email="text"></a> eller skriv här.</p>
+          <h2 data-i18n="contact">Hör av dig.</h2>
+          <p><span data-i18n="contactBefore">Jag söker juniora roller inom C#/.NET, fullstack och AI i Borås och Göteborg, och är också intresserad av distansarbete. Mejla</span> <a data-email="text"></a> <span data-i18n="contactAfter">eller skriv här.</span></p>
         </header>
         <form id="contact-form" class="form reveal" novalidate>
           <label>
-            <span>Namn</span>
+            <span data-i18n="name">Namn</span>
             <input name="name" autocomplete="name" required maxlength="100" />
             <small class="field-error" data-error-for="name"></small>
           </label>
           <label>
-            <span>E-post</span>
+            <span data-i18n="email">E-post</span>
             <input name="email" type="email" autocomplete="email" required maxlength="200" />
             <small class="field-error" data-error-for="email"></small>
           </label>
           <label class="wide">
-            <span>Meddelande</span>
+            <span data-i18n="message">Meddelande</span>
             <textarea name="message" rows="5" required minlength="10" maxlength="5000"></textarea>
             <small class="field-error" data-error-for="message"></small>
           </label>
           <label class="hp" aria-hidden="true">Lämna tomt <input name="website" tabindex="-1" autocomplete="off" /></label>
           <div class="form-foot wide">
-            <button class="btn primary" type="submit">Skicka</button>
+            <button class="btn primary" type="submit" data-i18n="send">Skicka</button>
             <p id="contact-status" class="status" role="status" aria-live="polite"></p>
           </div>
         </form>
@@ -89,8 +90,18 @@
     <footer class="footer">
       <span>© <span id="year"></span> Oscar Johansson</span>
       <span>ASP.NET Core · three.js · Pretext</span>
-      <span><a data-github target="_blank" rel="noopener">GitHub</a> · <a data-email>E-post</a></span>
+      <span><a data-github target="_blank" rel="noopener">GitHub</a> · <a data-email data-i18n="email">E-post</a></span>
     </footer>
+
+    <div id="osd" class="osd" aria-hidden="true">
+      <span class="osd-battery"><i><b data-osd="charge"></b></i><span data-osd="volts"></span></span>
+      <span class="osd-message" data-osd="message"></span>
+      <span class="osd-right">
+        <span class="osd-stick"><b data-osd="left"></b></span>
+        <span class="osd-stick"><b data-osd="right"></b></span>
+        <span data-osd="timer"></span>
+      </span>
+    </div>
 
     <noscript><p class="noscript">Sidan behöver JavaScript. Mejla oscar.carl.johansson@gmail.com.</p></noscript>
     <script type="module" src="/src/main.ts"></script>

@@ -3,6 +3,7 @@
 // or resizing is pure arithmetic + CSS transforms.
 
 import { layout, measureNaturalWidth, prepare, type PreparedText } from '@chenglou/pretext'
+import { t } from './i18n'
 
 export type Project = {
   id: string
@@ -79,8 +80,8 @@ export class ProjectGrid {
         <div class="card-meta"><span>${esc(p.kind)}</span><span>${esc(p.period)}</span></div>
         <h3 class="card-title">${esc(p.title)}</h3>
         <p class="card-body">${esc(p.summary)}</p>
-        <ul class="card-tags">${p.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-        ${p.url ? `<a class="card-link" href="${esc(p.url)}" target="_blank" rel="noopener">Källkod på GitHub <span aria-hidden="true">↗</span></a>` : ''}`
+        <ul class="card-tags">${p.tags.map(tag => `<li>${esc(tag)}</li>`).join('')}</ul>
+        ${p.url ? `<a class="card-link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(t('source'))} <span aria-hidden="true">↗</span></a>` : ''}`
       el.addEventListener('pointermove', e => {
         const r = el.getBoundingClientRect()
         el.style.setProperty('--mx', `${e.clientX - r.left}px`)

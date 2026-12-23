@@ -47,6 +47,42 @@ public sealed class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Portfolio_is_available_in_english_and_falls_back_to_swedish()
+    {
+        var sv = await _client.GetFromJsonAsync<PortfolioContent>("/api/portfolio");
+        var en = await _client.GetFromJsonAsync<PortfolioContent>("/api/portfolio?lang=en");
+        var unknown = await _client.GetFromJsonAsync<PortfolioContent>("/api/portfolio?lang=xx");
+
+        Assert.StartsWith("I build", en!.Profile.Intro);
+        Assert.StartsWith("Jag bygger", sv!.Profile.Intro);
+        Assert.Equal(sv.Profile.Intro, unknown!.Profile.Intro);
+    }
+
+    // Catches adding a project or changing a link in one file and forgetting the other.
+    [Fact]
+    public async Task Both_languages_have_the_same_structure()
+    {
+        var sv = (await _client.GetFromJsonAsync<PortfolioContent>("/api/portfolio?lang=sv"))!;
+        var en = (await _client.GetFromJsonAsync<PortfolioContent>("/api/portfolio?lang=en"))!;
+
+        Assert.Equal(sv.Projects.Select(p => (p.Id, p.Url, p.Featured, p.Tags.Count)),
+            en.Projects.Select(p => (p.Id, p.Url, p.Featured, p.Tags.Count)));
+        Assert.Equal(sv.Skills.Select(s => s.Items.Count), en.Skills.Select(s => s.Items.Count));
+        Assert.Equal(sv.Timeline.Select(t => t.When), en.Timeline.Select(t => t.When));
+        Assert.Equal(sv.Profile.About.Count, en.Profile.About.Count);
+        Assert.Equal((sv.Profile.Name, sv.Profile.Email, sv.Profile.Github), (en.Profile.Name, en.Profile.Email, en.Profile.Github));
+    }
+
+    [Fact]
+    public async Task Contact_errors_follow_the_language()
+    {
+        using var own = new ApiFactory(); // the shared one is at its rate limit with the other contact tests
+        var res = await own.CreateClient().PostAsJsonAsync("/api/contact?lang=en", new ContactRequest("", "anna@example.se", "A long enough message", null));
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        Assert.Contains("Enter your name", await res.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Projects_can_be_filtered_by_tag()
     {
         var projects = await _client.GetFromJsonAsync<List<Project>>("/api/projects?tag=flutter");

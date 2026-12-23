@@ -2,26 +2,38 @@
 
 Oscar Johanssons portfölj. ASP.NET Core-backend och en Vite/TypeScript-klient med three.js och Pretext.
 
-- Hero: ett three.js-klot (shader med simplex-brus). Namnet och introt flödar runt klotet rad för rad med
-  Pretext (`layoutNextLineRange`). Dra i klotet så flyttar sig texten varje frame, utan att DOM:en mäts.
-  Klotets viloläge väljs genom att testa ett rutnät av positioner och behålla den där namnet inte bryts om.
+- Hero: en 5"-freestyledrönare i three.js, byggd av primitiver. Introt flödar runt den rad för rad med
+  Pretext (`layoutNextLineRange`). Dra i drönaren så flyttar sig texten varje frame, utan att DOM:en mäts.
+  Klicka för roll, flip, power loop och yaw spin. Drönarens viloläge väljs genom att testa ett rutnät av positioner och behålla den där namnet får vara ifred.
+  Namnet behåller sina rader och knuffas bara i sidled.
+- Bakgrund: en flygtur genom en bando. Scrollen driver kameran framåt.
+- OSD i Betaflight-stil: batteriet (6S) laddas ur med scrollen, timern är tiden på sidan och spakarna visar vad
+  drönaren gör.
+- Språk: svenska och engelska, byts i menyn utan omladdning. Sidan öppnas alltid på svenska, utom med
+  `?lang=en` i adressen.
 - Projekt: masonry-rutnät där varje korts höjd räknas fram med Pretext (`prepare`/`layout`,
   `measureNaturalWidth` för taggarna) innan kortet placeras. Filtrering och resize är ren aritmetik.
-- Backend: minimal API i .NET 9 som serverar innehållet från `Content/portfolio.json` (laddas om när filen
+- Backend: minimal API i .NET 9 som serverar innehållet från `Content/portfolio*.json` (laddas om när filen
   ändras) och sparar kontaktformuläret i SQLite med EF Core (validering, honeypot, rate limit).
 
 ## Struktur
 
 ```
 src/Portfolio.Api/          ASP.NET Core (net9.0)
-  Content/portfolio.json    all text på sidan, redigera här
+  Content/portfolio.json    innehållet på svenska, redigera här
+  Content/portfolio.en.json samma innehåll på engelska, håll dem i synk
   Program.cs                endpoints
   wwwroot/                  byggd klient (genereras, ignoreras av git)
   App_Data/portfolio.db     kontaktmeddelanden (skapas vid start)
 client/                     Vite + TypeScript
-  src/scene.ts              three.js-klot och stjärnfält
+  src/scene.ts              three.js-renderare, kamera och ljus
+  src/quad.ts               drönarmodellen
+  src/bando.ts              bakgrunden
+  src/tricks.ts             tricken som funktioner av tiden
+  src/osd.ts                OSD:n längst ner
   src/flow.ts               Pretext-textflöde runt en cirkel
   src/masonry.ts            Pretext-mätt projektgrid
+  src/i18n.ts               gränssnittets texter på svenska och engelska
   src/main.ts               ihopkoppling, drag, kontaktformulär
 tests/Portfolio.Tests/      xUnit + WebApplicationFactory
 ```
@@ -55,7 +67,7 @@ Tester: `dotnet test` i roten. Typkontroll av klienten: `npm run typecheck` i `c
 
 | Metod | Väg | |
 |---|---|---|
-| GET | `/api/portfolio` | allt innehåll |
+| GET | `/api/portfolio?lang=en` | allt innehåll; `lang` fungerar på alla vägar för innehåll och kontakt, standard är `sv` |
 | GET | `/api/projects?tag=C%23` | projekt, valfritt filtrerade på tagg |
 | GET | `/api/projects/{id}` | ett projekt |
 | POST | `/api/contact` | `{name, email, message}`; 202, 400 med fältfel, 429 vid fler än 5 per 10 min |

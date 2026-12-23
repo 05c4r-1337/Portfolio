@@ -1,12 +1,17 @@
+import '@fontsource-variable/archivo/wght-italic.css'
 import '@fontsource-variable/inter'
 import '@fontsource/jetbrains-mono/400.css'
 import '@fontsource/jetbrains-mono/500.css'
+import '@fontsource/vt323'
 import './style.css'
 
 import { clearCache } from '@chenglou/pretext'
 import { FlowText, type Circle, type FlowBlock } from './flow'
+import { applyLang, initialLang, lang, langToUrl, otherLang, t, type Key, type Lang } from './i18n'
 import { ProjectGrid, type Project } from './masonry'
-import { OrbScene } from './scene'
+import { Osd } from './osd'
+import { FlightScene } from './scene'
+import { TrickPlayer } from './tricks'
 
 type Portfolio = {
   profile: { name: string; role: string; location: string; email: string; github: string; intro: string; about: string[] }
@@ -18,10 +23,11 @@ type Portfolio = {
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 const DRIFT = 0.015 // idle sideways sway, as a fraction of the text width
-const SWAY_Y = 0.15 // idle vertical sway, as a fraction of the orb radius
+const CLEARANCE = 14 // px between the prop tips and the text
+const SWAY_Y = 0.15 // idle vertical sway, as a fraction of the quad's radius
 
 async function loadFonts(text: string) {
-  const fonts = ['400 16px "Inter Variable"', '650 16px "Inter Variable"', '600 16px "Inter Variable"', '500 12px "JetBrains Mono"']
+  const fonts = ['italic 800 16px "Archivo Variable"', '400 16px "Inter Variable"', '600 16px "Inter Variable"', '500 12px "JetBrains Mono"']
   await Promise.all(fonts.map(f => document.fonts.load(f, text)))
   clearCache() // widths measured before the web font loaded are the fallback font's
 }
@@ -30,34 +36,56 @@ function esc(s: string) {
   return s.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!)
 }
 
+async function fetchPortfolio(l: Lang): Promise<Portfolio> {
+  const res = await fetch(`/api/portfolio?lang=${l}`)
+  if (!res.ok) throw new Error(`${res.status}`)
+  const data: Portfolio = await res.json()
+  await loadFonts(JSON.stringify(data))
+  return data
+}
+
 async function main() {
+  applyLang(initialLang())
   let data: Portfolio
   try {
-    const res = await fetch('/api/portfolio')
-    if (!res.ok) throw new Error(`${res.status}`)
-    data = await res.json()
+    data = await fetchPortfolio(lang())
   } catch (err) {
-    $('#hero-flow').textContent = 'Kunde inte hämta innehållet just nu. Försök igen om en stund.'
+    $('#hero-flow').textContent = t('loadFailed')
     console.error(err)
     return
   }
-  const { profile } = data
 
-  await loadFonts(JSON.stringify(data))
-
-  // Accessible / indexable copy of the flowing hero text.
-  $('#hero-a11y').innerHTML = `<h1>${esc(profile.name)}</h1><p>${esc(profile.intro)}</p>`
-  $('#hero-meta').textContent = `${profile.role} — ${profile.location}`
-  document.title = `${profile.name} · Portfölj`
-
-  renderStatic(data)
-  const grid = setupProjects(data.projects)
-  setupHero(profile)
+  const showProjects = setupProjects()
+  const show = (d: Portfolio) => {
+    // Accessible / indexable copy of the flowing hero text.
+    $('#hero-a11y').innerHTML = `<h1>${esc(d.profile.name)}</h1><p>${esc(d.profile.intro)}</p>`
+    $('#hero-meta').textContent = `${d.profile.role} — ${d.profile.location}`
+    renderStatic(d)
+    showProjects(d.projects)
+  }
+  show(data)
+  const setProfile = setupHero(data.profile)
   setupContact()
   setupReveal()
 
-  window.addEventListener('resize', () => grid.layout())
-  ;(window as any).__portfolio = { grid } // dev poking
+  const toggle = $<HTMLButtonElement>('#lang')
+  toggle.addEventListener('click', async () => {
+    toggle.disabled = true
+    try {
+      const next = otherLang()
+      const translated = await fetchPortfolio(next)
+      applyLang(next)
+      langToUrl()
+      for (const el of document.querySelectorAll('.field-error')) el.textContent = '' // written by the server in the old language
+      show(translated)
+      setProfile(translated.profile)
+    } catch (err) {
+      console.error(err) // stay in the current language
+    } finally {
+      toggle.disabled = false
+      toggle.focus({ preventScroll: true })
+    }
+  })
 }
 
 // ---------------------------------------------------------------- hero
@@ -68,20 +96,21 @@ function setupHero(profile: Portfolio['profile']) {
   const canvas = $<HTMLCanvasElement>('#scene')
   const flow = new FlowText(root)
 
-  let scene: OrbScene | null = null
+  let scene: FlightScene | null = null
   try {
-    scene = new OrbScene(canvas)
+    scene = new FlightScene(canvas)
   } catch (err) {
-    console.warn('WebGL unavailable; hero text flows without the orb', err)
+    console.warn('WebGL unavailable; hero text flows without the quad', err)
     canvas.remove()
+    $('#trick').hidden = true
   }
 
   let width = 0
   let radius = 0
   let home = { x: 0, y: 0 }
-  let homeHeight = 0 // hero text height with the orb resting at home
+  let homeHeight = 0 // hero text height with the quad resting at home
   let shownHeight = -1
-  const obstacleAt = (x: number, y: number): Circle | null => (scene ? { x, y, r: radius * scene.bulge + 18 } : null)
+  const obstacleAt = (x: number, y: number): Circle | null => (scene ? { x, y, r: radius + CLEARANCE } : null)
 
   const configure = () => {
     width = root.clientWidth
@@ -93,12 +122,13 @@ function setupHero(profile: Portfolio['profile']) {
     const blocks: FlowBlock[] = [
       {
         text: profile.name,
-        font: `650 ${headSize}px "Inter Variable"`,
+        font: `italic 800 ${headSize}px "Archivo Variable"`,
         lineHeight: Math.round(headSize * 0.98),
-        letterSpacing: -headSize * 0.045,
+        letterSpacing: -headSize * 0.035,
         className: 'flow-head',
         gapAfter: Math.round(bodySize * 0.6),
-        minSlot: headSize * 2.6,
+        minSlot: 0,
+        slide: true,
       },
       {
         text: profile.intro,
@@ -112,13 +142,13 @@ function setupHero(profile: Portfolio['profile']) {
     flow.setBlocks(blocks)
     scene?.resize(vw, vh)
 
-    radius = narrow ? Math.min(width * 0.2, 90) : Math.min(Math.max(Math.min(vw, vh) * 0.135, 96), 180)
+    radius = narrow ? Math.min(width * 0.24, 105) : Math.min(Math.max(Math.min(vw, vh) * 0.17, 110), 220)
     home = findHome(blocks, vh)
     homeHeight = flow.layout(width, obstacleAt(home.x, home.y)).height
   }
-  // Pick where the orb rests. Layout is cheap, so just try a grid of spots and keep the best one:
-  // the name must keep its plain line breaks (even with the orb swaying), the intro should
-  // visibly wrap around the orb, and the orb should sit right of centre and above the fold.
+  // Pick where the quad hovers. Layout is cheap, so just try a grid of spots and keep the best one:
+  // the name must be left alone (even with the quad swaying), the intro should
+  // visibly wrap around the quad, and the quad should sit right of centre and above the fold.
   function findHome(blocks: FlowBlock[], vh: number) {
     const plain = flow.layout(width, null)
     const key = (lines: { text: string; x: number; y: number; block: number }[]) =>
@@ -133,7 +163,7 @@ function setupHero(profile: Portfolio['profile']) {
       for (let y = radius * 0.8; y <= plain.height + radius * 0.5; y += 12) {
         const x = width * fx
         if (x + radius * 0.75 > width) continue
-        const r = radius * (scene?.bulge ?? 1) + 18
+        const r = radius + CLEARANCE
         if (key(flow.layout(width, { x, y, r: r + sway }).lines) !== headKey) continue
         const wrapped = flow.layout(width, { x, y, r }).lines.filter(l => l.block === 1 && Math.abs(l.y + body.lineHeight / 2 - y) < r).length
         const overhang = Math.max(0, y + r - plain.height) / r // hanging into the buttons below
@@ -146,45 +176,67 @@ function setupHero(profile: Portfolio['profile']) {
 
   configure()
   window.addEventListener('resize', configure)
+  const setProfile = (next: Portfolio['profile']) => { profile = next; configure() }
 
-  // Orb physics: a damped spring towards its resting spot, or towards the pointer while dragged.
-  const pos = { ...home }
+  // Quad physics: a damped spring towards its hover spot, or towards the pointer while dragged.
+  // It flies in from the right on load.
+  const pos = reducedMotion ? { ...home } : { x: width + radius * 3, y: home.y }
   const vel = { x: 0, y: 0 }
+  const lean = { x: 0, z: 0 }
   const pointer = { x: 0, y: 0 }
+  const tricks = new TrickPlayer()
+  const osd = new Osd($('#osd'))
   let dragging = false
   let grabOffset = { x: 0, y: 0 }
+  let grabbedAt = { x: 0, y: 0, time: 0 }
 
   const local = (e: PointerEvent) => {
     const r = root.getBoundingClientRect()
     return { x: e.clientX - r.left, y: e.clientY - r.top }
   }
-  const overOrb = (p: { x: number; y: number }) => Math.hypot(p.x - pos.x, p.y - pos.y) < radius * 1.05
+  const overQuad = (p: { x: number; y: number }) => Math.hypot(p.x - pos.x, p.y - pos.y) < radius
 
   hero.addEventListener('pointermove', e => {
     const p = local(e)
     pointer.x = p.x
     pointer.y = p.y
-    hero.classList.toggle('orb-hover', dragging || (scene !== null && overOrb(p)))
+    hero.classList.toggle('quad-hover', dragging || (scene !== null && overQuad(p)))
   })
   hero.addEventListener('pointerdown', e => {
     const p = local(e)
-    if (!scene || !overOrb(p)) return
+    if (!scene || (e.target as HTMLElement).closest('a, button') || !overQuad(p)) return
     dragging = true
+    pointer.x = p.x
+    pointer.y = p.y
     grabOffset = { x: pos.x - p.x, y: pos.y - p.y }
+    grabbedAt = { ...p, time: e.timeStamp }
     hero.setPointerCapture(e.pointerId)
-    hero.classList.add('orb-drag')
-    $('#drag-hint').classList.add('used')
+    hero.classList.add('quad-drag')
     e.preventDefault()
   })
-  const release = () => { dragging = false; hero.classList.remove('orb-drag') }
-  hero.addEventListener('pointerup', release)
+  const release = () => { dragging = false; hero.classList.remove('quad-drag') }
+  hero.addEventListener('pointerup', e => {
+    if (!dragging) return
+    release()
+    const p = local(e)
+    // A press that didn't go anywhere is a click.
+    if (Math.hypot(p.x - grabbedAt.x, p.y - grabbedAt.y) < 6 && e.timeStamp - grabbedAt.time < 400) tricks.start()
+  })
   hero.addEventListener('pointercancel', release)
+  $('#trick').addEventListener('click', () => tricks.start())
 
+  const clamp = (n: number, max: number) => Math.max(-max, Math.min(max, n))
   const start = performance.now()
   let last = start
+  let lastScroll = window.scrollY
+  let scrollSpeed = 0
+  let trickPitch = 0
+  let trickRoll = 0
+  let trickYaw = 0
   const tick = (now: number) => {
     const t = (now - start) / 1000
-    const dt = Math.min((now - last) / 16.667, 3)
+    const seconds = Math.min((now - last) / 1000, 0.05)
+    const dt = seconds * 60 // in 60 Hz frames
     last = now
 
     let target = { ...home }
@@ -201,43 +253,99 @@ function setupHero(profile: Portfolio['profile']) {
     pos.x += vel.x * dt
     pos.y += vel.y * dt
 
+    // A quad has to lean to move sideways, so bank with the speed.
+    const follow = 1 - Math.pow(0.8, dt)
+    lean.z += (clamp(-vel.x * 0.05, 1.1) - lean.z) * follow
+    lean.x += (clamp(vel.y * 0.03, 0.6) - lean.x) * follow
+    scrollSpeed += ((window.scrollY - lastScroll) / Math.max(dt, 0.1) - scrollSpeed) * follow
+    lastScroll = window.scrollY
+
+    const pose = tricks.step(seconds)
+    const at = { x: pos.x + pose.dx * radius, y: pos.y + pose.dy * radius }
+
     const speed = Math.hypot(vel.x, vel.y)
     const rect = root.getBoundingClientRect()
     const visible = rect.bottom > -radius * 2 && rect.top < window.innerHeight + radius
 
     if (visible || shownHeight < 0 || !scene) {
-      // Never shorter than the resting layout, so content below doesn't jump while the orb drifts.
-      const h = Math.ceil(Math.max(homeHeight, flow.render(width, obstacleAt(pos.x, pos.y))))
+      // Never shorter than the resting layout, so content below doesn't jump while the quad drifts.
+      const h = Math.ceil(Math.max(homeHeight, flow.render(width, obstacleAt(at.x, at.y), follow)))
       if (h !== shownHeight) { shownHeight = h; root.style.height = `${h}px` }
     }
+
+    const throttle = Math.max(0, Math.min(1, 0.35 + speed * 0.02 - vel.y * 0.02 + Math.abs(scrollSpeed) * 0.012 + (tricks.name ? 0.3 : 0)))
     if (scene) {
-      const distort = 0.075 + Math.min(speed * 0.005, 0.14)
-      const tilt = { x: (pos.x - home.x) / Math.max(width, 1), y: (pos.y - home.y) / Math.max(width, 1) }
-      scene.frame(reducedMotion ? 0 : t, rect.left + pos.x, rect.top + pos.y, radius, distort, window.scrollY, tilt)
+      scene.frame({
+        dt: reducedMotion && !tricks.name ? 0 : seconds,
+        x: rect.left + at.x,
+        y: rect.top + at.y,
+        r: radius,
+        lean,
+        trick: pose,
+        throttle,
+        travel: reducedMotion ? 0 : t * 0.7 + window.scrollY * 0.012,
+        camera: reducedMotion
+          ? { roll: 0, pitch: 0 }
+          : { roll: clamp((pos.x - home.x) / Math.max(width, 1), 1) * -0.35, pitch: clamp(-scrollSpeed * 0.0015, 0.08) },
+      })
+      // Step back behind the reading sections.
+      canvas.style.opacity = (1 - 0.6 * Math.min(1, window.scrollY / (window.innerHeight * 0.8))).toFixed(3)
     }
-    if (!reducedMotion || dragging || speed > 0.05) requestAnimationFrame(tick)
+
+    // Stick positions are rates, so tricks show up as how fast the rotation changes.
+    const rate = (n: number, prev: number) => (seconds > 0 ? (n - prev) / seconds / 12 : 0)
+    const page = document.documentElement
+    osd.update(
+      t,
+      Math.max(0, Math.min(1, window.scrollY / Math.max(1, page.scrollHeight - window.innerHeight))),
+      {
+        throttle,
+        yaw: tricks.name ? rate(pose.yaw, trickYaw) : 0,
+        pitch: tricks.name ? rate(pose.pitch, trickPitch) : scrollSpeed * 0.015,
+        roll: tricks.name ? rate(pose.roll, trickRoll) : -lean.z,
+      },
+      tricks.name,
+    )
+    trickPitch = pose.pitch
+    trickRoll = pose.roll
+    trickYaw = pose.yaw
+
+    if (!reducedMotion || dragging || tricks.name || speed > 0.05) requestAnimationFrame(tick)
     else setTimeout(() => requestAnimationFrame(tick), 100)
   }
   requestAnimationFrame(tick)
+  return setProfile
 }
 
 // ---------------------------------------------------------------- projects
 
-function setupProjects(projects: Project[]) {
-  const grid = new ProjectGrid($('#project-grid'), projects)
+/** Returns a function that fills the grid; call it again to swap language, the chosen filter stays. */
+function setupProjects() {
+  const root = $('#project-grid')
   const bar = $('#project-filter')
-  const tags = [null, ...grid.topTags(7)]
-  bar.innerHTML = tags
-    .map(t => `<button type="button" data-tag="${t ? esc(t) : ''}" aria-pressed="${t === null}">${t ? esc(t) : 'Alla'}</button>`)
-    .join('')
+  let grid: ProjectGrid | null = null
+  let selected: string | null = null
+
   bar.addEventListener('click', e => {
     const btn = (e.target as HTMLElement).closest('button')
     if (!btn) return
+    selected = btn.dataset.tag || null
     for (const b of bar.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === btn))
-    grid.setFilter(btn.dataset.tag || null)
+    grid?.setFilter(selected)
   })
-  grid.layout()
-  return grid
+  window.addEventListener('resize', () => grid?.layout())
+
+  return (projects: Project[]) => {
+    root.replaceChildren()
+    grid = new ProjectGrid(root, projects)
+    const tags = [null, ...grid.topTags(7)]
+    if (!tags.includes(selected)) selected = null
+    bar.innerHTML = tags
+      .map(tag => `<button type="button" data-tag="${tag ? esc(tag) : ''}" aria-pressed="${tag === selected}">${esc(tag ?? t('all'))}</button>`)
+      .join('')
+    grid.setFilter(selected)
+    ;(window as any).__portfolio = { grid } // dev poking
+  }
 }
 
 // ---------------------------------------------------------------- static sections
@@ -264,41 +372,42 @@ function renderStatic(data: Portfolio) {
 function setupContact() {
   const form = $<HTMLFormElement>('#contact-form')
   const status = $('#contact-status')
+  // Setting data-i18n too means a language switch translates the message already showing.
+  const say = (key: Key, state: 'pending' | 'ok' | 'error') => {
+    status.dataset.i18n = key
+    status.dataset.state = state
+    status.textContent = t(key)
+  }
   form.addEventListener('submit', async e => {
     e.preventDefault()
     const button = form.querySelector('button')!
     for (const el of form.querySelectorAll('.field-error')) el.textContent = ''
-    status.textContent = 'Skickar…'
-    status.dataset.state = 'pending'
+    say('sending', 'pending')
     button.disabled = true
     try {
       const body = Object.fromEntries(new FormData(form))
-      const res = await fetch('/api/contact', {
+      const res = await fetch(`/api/contact?lang=${lang()}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       })
       if (res.status === 202) {
         form.reset()
-        status.textContent = 'Tack! Meddelandet har kommit fram, jag svarar så snart jag kan.'
-        status.dataset.state = 'ok'
+        say('sent', 'ok')
       } else if (res.status === 400) {
         const problem = await res.json()
         for (const [field, msgs] of Object.entries<string[]>(problem.errors ?? {})) {
           const slot = form.querySelector(`[data-error-for="${field}"]`)
           if (slot) slot.textContent = msgs.join(' ')
         }
-        status.textContent = 'Kolla fälten ovan.'
-        status.dataset.state = 'error'
+        say('checkFields', 'error')
       } else if (res.status === 429) {
-        status.textContent = 'Du har skickat många meddelanden på kort tid. Vänta en stund eller mejla mig direkt.'
-        status.dataset.state = 'error'
+        say('tooMany', 'error')
       } else {
         throw new Error(String(res.status))
       }
     } catch {
-      status.textContent = 'Något gick fel. Mejla mig direkt istället.'
-      status.dataset.state = 'error'
+      say('sendFailed', 'error')
     } finally {
       button.disabled = false
     }

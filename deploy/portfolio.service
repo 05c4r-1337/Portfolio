@@ -1,0 +1,25 @@
+[Unit]
+Description=Oscar Johansson portfolio (ASP.NET Core)
+After=network.target
+
+[Service]
+ExecStart=/opt/portfolio/Portfolio.Api
+WorkingDirectory=/opt/portfolio
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5080
+# The database lives outside /opt/portfolio, which every deploy replaces.
+Environment="ConnectionStrings__Default=Data Source=/var/lib/portfolio/portfolio.db"
+# Optional secrets, e.g. Admin__ApiKey=... (root-only file, not in git)
+EnvironmentFile=-/etc/portfolio.env
+Restart=always
+RestartSec=3
+
+DynamicUser=yes
+StateDirectory=portfolio
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

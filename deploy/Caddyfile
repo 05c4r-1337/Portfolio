@@ -1,0 +1,8 @@
+# Caddy fetches and renews the HTTPS certificates by itself.
+oscarjohansson.me {
+	reverse_proxy 127.0.0.1:5080
+}
+
+www.oscarjohansson.me {
+	redir https://oscarjohansson.me{uri} permanent
+}
