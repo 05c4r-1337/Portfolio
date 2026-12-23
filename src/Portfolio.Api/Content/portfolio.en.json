@@ -7,7 +7,7 @@
     "github": "https://github.com/05c4r-1337",
     "intro": "I build backends and platforms in C# and .NET with ASP.NET, Entity Framework, SQL, Docker and Linux. I have also put language models to practical use: a RAG-based chatbot for e-commerce and a multi-agent system that documents C# code automatically. I have studied systems architecture with a focus on software development at the University of Borås.",
     "about": [
-      "Object-oriented development and systems thinking are the foundation of what I do. Most of my code is in C# and .NET, but I also work in React and TypeScript when a project needs a client.",
+      "I write object-oriented code and try to see how the parts of a system fit together. Most of it is in C# and .NET, but when a project needs a user interface I build it in React and TypeScript.",
       "Alongside my studies I have worked in assembly at Parker Hannifin since 2022, now as a consultant through NearYou. There I have learned to work from drawings and to clear quality requirements, and that what I hand over affects the next person in line.",
       "In my spare time I fly FPV drones, freestyle. Hence the drone at the top."
     ]

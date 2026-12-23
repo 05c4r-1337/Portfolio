@@ -7,7 +7,7 @@
     "github": "https://github.com/05c4r-1337",
     "intro": "Jag bygger backend och plattformar i C# och .NET med ASP.NET, Entity Framework, SQL, Docker och Linux. Jag har också använt språkmodeller i praktiken: en RAG-baserad chatbot för e-handel och ett multiagentsystem som dokumenterar C#-kod automatiskt. Jag har pluggat systemarkitektur med inriktning mot programutveckling vid Högskolan i Borås.",
     "about": [
-      "Objektorienterad utveckling och systemtänk är grunden i det jag gör. Mest kod skriver jag i C# och .NET, men jag jobbar också i React och TypeScript när ett projekt behöver en klient.",
+      "Jag programmerar objektorienterat och försöker se hur delarna i ett system hänger ihop. Det mesta skriver jag i C# och .NET, men när ett projekt behöver ett gränssnitt bygger jag det i React och TypeScript.",
       "Vid sidan av studierna har jag jobbat som montör på Parker Hannifin sedan 2022, nu som konsult via NearYou. Där har jag lärt mig att jobba efter ritningar och tydliga kvalitetskrav, och att det jag lämnar ifrån mig påverkar nästa led.",
       "På fritiden flyger jag FPV-drönare, freestyle. Därav drönaren högst upp."
     ]
