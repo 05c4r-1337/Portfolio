@@ -176,7 +176,6 @@ function setupHero(profile: Portfolio['profile']) {
 
   configure()
   window.addEventListener('resize', configure)
-  const setProfile = (next: Portfolio['profile']) => { profile = next; configure() }
 
   // Quad physics: a damped spring towards its hover spot, or towards the pointer while dragged.
   // It flies in from the right on load.
@@ -187,6 +186,7 @@ function setupHero(profile: Portfolio['profile']) {
   const tricks = new TrickPlayer()
   const osd = new Osd($('#osd'))
   let dragging = false
+  let calm = true // fly to the hover spot without overshooting into the name; bouncy once you've grabbed it
   let grabOffset = { x: 0, y: 0 }
   let grabbedAt = { x: 0, y: 0, time: 0 }
 
@@ -206,6 +206,7 @@ function setupHero(profile: Portfolio['profile']) {
     const p = local(e)
     if (!scene || (e.target as HTMLElement).closest('a, button') || !overQuad(p)) return
     dragging = true
+    calm = false
     pointer.x = p.x
     pointer.y = p.y
     grabOffset = { x: pos.x - p.x, y: pos.y - p.y }
@@ -233,7 +234,9 @@ function setupHero(profile: Portfolio['profile']) {
   let trickPitch = 0
   let trickRoll = 0
   let trickYaw = 0
-  const tick = (now: number) => {
+  const tick = (frameTime: number) => {
+    // The first frame can be stamped before `start` (setup blocks for a while); a negative step would fling the quad away.
+    const now = Math.max(frameTime, last)
     const t = (now - start) / 1000
     const seconds = Math.min((now - last) / 1000, 0.05)
     const dt = seconds * 60 // in 60 Hz frames
@@ -247,7 +250,7 @@ function setupHero(profile: Portfolio['profile']) {
     if (dragging) target = { x: pointer.x + grabOffset.x, y: pointer.y + grabOffset.y }
 
     const k = dragging ? 0.35 : 0.045
-    const damp = dragging ? 0.55 : 0.86
+    const damp = dragging ? 0.55 : calm ? 0.62 : 0.86
     vel.x = (vel.x + (target.x - pos.x) * k * dt) * Math.pow(damp, dt)
     vel.y = (vel.y + (target.y - pos.y) * k * dt) * Math.pow(damp, dt)
     pos.x += vel.x * dt
@@ -314,7 +317,11 @@ function setupHero(profile: Portfolio['profile']) {
     else setTimeout(() => requestAnimationFrame(tick), 100)
   }
   requestAnimationFrame(tick)
-  return setProfile
+  return (next: Portfolio['profile']) => {
+    profile = next
+    calm = true
+    configure()
+  }
 }
 
 // ---------------------------------------------------------------- projects

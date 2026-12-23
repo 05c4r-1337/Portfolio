@@ -13,9 +13,15 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<ContentStore>();
 
-var connectionString = builder.Configuration.GetConnectionString("Default")
-    ?? $"Data Source={Path.Combine(builder.Environment.ContentRootPath, "App_Data", "portfolio.db")}";
-builder.Services.AddDbContext<PortfolioDbContext>(o => o.UseSqlite(connectionString));
+// The default HttpClient logging prints the address, and Telegram's contains the bot token.
+builder.Services.AddHttpClient(TelegramNotifier.ClientName, c => c.Timeout = TimeSpan.FromSeconds(15)).RemoveAllLoggers();
+builder.Services.AddSingleton<TelegramNotifier>();
+builder.Services.AddHostedService(s => s.GetRequiredService<TelegramNotifier>());
+
+// Read when first used, not here: the tests replace the setting after this line has run.
+builder.Services.AddDbContext<PortfolioDbContext>((services, o) => o.UseSqlite(
+    services.GetRequiredService<IConfiguration>().GetConnectionString("Default")
+    ?? $"Data Source={Path.Combine(builder.Environment.ContentRootPath, "App_Data", "portfolio.db")}"));
 
 builder.Services.AddProblemDetails();
 builder.Services.AddResponseCompression(o => o.EnableForHttps = true);
@@ -33,7 +39,7 @@ builder.Services.AddRateLimiter(o =>
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    o.KnownNetworks.Clear();
+    o.KnownIPNetworks.Clear();
     o.KnownProxies.Clear();
 });
 
@@ -82,7 +88,7 @@ api.MapGet("/projects", (ContentStore content, string? tag, string? lang) =>
 api.MapGet("/projects/{id}", (ContentStore content, string id, string? lang) =>
     content.For(lang).Projects.FirstOrDefault(p => p.Id == id) is { } p ? Results.Ok(p) : Results.NotFound());
 
-api.MapPost("/contact", async (ContactRequest req, string? lang, PortfolioDbContext db, HttpContext http, ILogger<Program> log) =>
+api.MapPost("/contact", async (ContactRequest req, string? lang, PortfolioDbContext db, TelegramNotifier telegram, HttpContext http, ILogger<Program> log) =>
 {
     // Bots fill the hidden field; pretend it worked.
     if (!string.IsNullOrEmpty(req.Website))
@@ -92,15 +98,17 @@ api.MapPost("/contact", async (ContactRequest req, string? lang, PortfolioDbCont
     if (errors.Count > 0)
         return Results.ValidationProblem(errors);
 
-    db.Messages.Add(new ContactMessage
+    var message = new ContactMessage
     {
         Name = req.Name!.Trim(),
         Email = req.Email!.Trim(),
         Message = req.Message!.Trim(),
         ReceivedAt = DateTimeOffset.UtcNow,
         RemoteIp = http.Connection.RemoteIpAddress?.ToString(),
-    });
+    };
+    db.Messages.Add(message);
     await db.SaveChangesAsync();
+    telegram.Enqueue(message);
     log.LogInformation("Contact message from {Email}", req.Email);
     return Results.Accepted();
 }).RequireRateLimiting("contact");

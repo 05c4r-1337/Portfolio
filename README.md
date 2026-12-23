@@ -13,13 +13,13 @@ Oscar Johanssons portfölj. ASP.NET Core-backend och en Vite/TypeScript-klient m
   `?lang=en` i adressen.
 - Projekt: masonry-rutnät där varje korts höjd räknas fram med Pretext (`prepare`/`layout`,
   `measureNaturalWidth` för taggarna) innan kortet placeras. Filtrering och resize är ren aritmetik.
-- Backend: minimal API i .NET 9 som serverar innehållet från `Content/portfolio*.json` (laddas om när filen
+- Backend: minimal API i .NET 10 som serverar innehållet från `Content/portfolio*.json` (laddas om när filen
   ändras) och sparar kontaktformuläret i SQLite med EF Core (validering, honeypot, rate limit).
 
 ## Struktur
 
 ```
-src/Portfolio.Api/          ASP.NET Core (net9.0)
+src/Portfolio.Api/          ASP.NET Core (net10.0)
   Content/portfolio.json    innehållet på svenska, redigera här
   Content/portfolio.en.json samma innehåll på engelska, håll dem i synk
   Program.cs                endpoints
@@ -62,6 +62,13 @@ ASPNETCORE_URLS=http://0.0.0.0:5080 dotnet ../../publish/Portfolio.Api.dll
 ```
 
 Tester: `dotnet test` i roten. Typkontroll av klienten: `npm run typecheck` i `client/`.
+
+Driftsättning på servern (Caddy + systemd, se `deploy/`):
+
+```sh
+deploy/deploy.sh             # bygg och lägg ut sidan
+deploy/set-telegram.sh       # spara bot-token på servern, så skickas kontaktmeddelanden till Telegram
+```
 
 ## API
 
