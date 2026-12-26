@@ -18,7 +18,7 @@
       "title": "Närområdet",
       "kind": "Eget projekt",
       "period": "2026 –",
-      "summary": "En webbapp i ASP.NET Core där man söker en adress och utforskar närområdet på en interaktiv karta, med kartlager för befolkningsstatistik, skolor och polisens utsatta områden. Klienten är byggd i React och Leaflet med Vite. Backend importerar GeoJSON och OpenStreetMap-data, och adresser geokodas och autokompletteras mot Nominatim och Photon. Data lagras med Entity Framework Core och inloggning sker med ASP.NET Identity.",
+      "summary": "En webbapp i ASP.NET Core där man söker en adress och utforskar närområdet på en interaktiv karta, med kartlager för befolkningsstatistik, mm. Klienten är byggd i React och Leaflet med Vite. Backend importerar GeoJSON och OpenStreetMap-data, och adresser geokodas och autokompletteras mot Nominatim och Photon. Data lagras med Entity Framework Core och inloggning sker med ASP.NET Identity.",
       "tags": ["C#", "ASP.NET Core", "EF Core", "React", "Leaflet", "GeoJSON"],
       "url": null,
       "featured": true
@@ -51,6 +51,16 @@
       "summary": "En personlig jobbagent i Python som varje dag hämtar jobbannonser via JobTech JobSearch API och distansjobb via öppna API:er. Annonserna sparas i SQLite och poängsätts efter hur väl de matchar mitt CV, med en kort motivering och en daglig sammanfattning via Telegram. Byggd med Claude Code utifrån en projektbrief som jag skrev, och verifierad med tester i pytest.",
       "tags": ["Python", "SQLite", "pytest", "Claude Code", "REST-API"],
       "url": null,
+      "featured": false
+    },
+    {
+      "id": "portfolio",
+      "title": "Den här portföljen",
+      "kind": "Eget projekt",
+      "period": "2026",
+      "summary": "Sidan du tittar på. Backend är ett minimal API i .NET 10 som serverar innehållet på svenska och engelska, sparar kontaktmeddelanden i SQLite med EF Core och skickar en notis via Telegram. Klienten är skriven i TypeScript med Vite, utan ramverk. Drönaren och bakgrunden ritas i three.js, och texten flödar runt drönaren med Pretext. API:et testas med xUnit, och sidan körs på en egen Linux-server med Caddy och systemd.",
+      "tags": ["C#", "ASP.NET Core", "EF Core", "SQLite", "TypeScript", "three.js"],
+      "url": "https://github.com/05c4r-1337/Portfolio",
       "featured": false
     },
     {

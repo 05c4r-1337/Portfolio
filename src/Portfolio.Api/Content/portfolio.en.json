@@ -54,6 +54,16 @@
       "featured": false
     },
     {
+      "id": "portfolio",
+      "title": "This portfolio",
+      "kind": "Personal project",
+      "period": "2026",
+      "summary": "The site you are looking at. The backend is a minimal API in .NET 10 that serves the content in Swedish and English, stores contact messages in SQLite with EF Core and sends a notification via Telegram. The client is written in TypeScript with Vite, without a framework. The drone and the background are drawn in three.js, and the text flows around the drone using Pretext. The API is tested with xUnit, and the site runs on its own Linux server with Caddy and systemd.",
+      "tags": ["C#", "ASP.NET Core", "EF Core", "SQLite", "TypeScript", "three.js"],
+      "url": "https://github.com/05c4r-1337/Portfolio",
+      "featured": false
+    },
+    {
       "id": "cordfileportal",
       "title": "cordFilePortal",
       "kind": "Personal project",
