@@ -18,7 +18,7 @@
       "title": "Närområdet",
       "kind": "Personal project",
       "period": "2026 –",
-      "summary": "A web app in ASP.NET Core where you search for an address and explore the surrounding area on an interactive map, with layers for population statistics, schools and the areas the Swedish police classify as vulnerable. The client is built in React and Leaflet with Vite. The backend imports GeoJSON and OpenStreetMap data, and addresses are geocoded and autocompleted using Nominatim and Photon. Data is stored with Entity Framework Core and login is handled by ASP.NET Identity.",
+      "summary": "A web app in ASP.NET Core where you search for an address and explore the surrounding area on an interactive map, with layers for population statistics and more. The client is built in React and Leaflet with Vite. The backend imports GeoJSON and OpenStreetMap data, and addresses are geocoded and autocompleted using Nominatim and Photon. Data is stored with Entity Framework Core and login is handled by ASP.NET Identity.",
       "tags": ["C#", "ASP.NET Core", "EF Core", "React", "Leaflet", "GeoJSON"],
       "url": "https://github.com/05c4r-1337/Naromradet",
       "featured": true
