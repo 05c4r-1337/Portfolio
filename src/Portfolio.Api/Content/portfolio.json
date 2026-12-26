@@ -20,7 +20,7 @@
       "period": "2026 –",
       "summary": "En webbapp i ASP.NET Core där man söker en adress och utforskar närområdet på en interaktiv karta, med kartlager för befolkningsstatistik, mm. Klienten är byggd i React och Leaflet med Vite. Backend importerar GeoJSON och OpenStreetMap-data, och adresser geokodas och autokompletteras mot Nominatim och Photon. Data lagras med Entity Framework Core och inloggning sker med ASP.NET Identity.",
       "tags": ["C#", "ASP.NET Core", "EF Core", "React", "Leaflet", "GeoJSON"],
-      "url": null,
+      "url": "https://github.com/05c4r-1337/Naromradet",
       "featured": true
     },
     {
