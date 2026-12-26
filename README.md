@@ -6,6 +6,8 @@ Oscar Johanssons portfölj. ASP.NET Core-backend och en Vite/TypeScript-klient m
   Pretext (`layoutNextLineRange`). Dra i drönaren så flyttar sig texten varje frame, utan att DOM:en mäts.
   Klicka för roll, flip, power loop och yaw spin. Drönarens viloläge väljs genom att testa ett rutnät av positioner och behålla den där namnet får vara ifred.
   Namnet behåller sina rader och knuffas bara i sidled.
+  När man scrollar följer drönaren med i högermarginalen. Är marginalen smalare än `ROOMY` i `main.ts` blir den liten
+  och sticker in från högerkanten, bakom innehållet. Med reducerad rörelse stannar den i heron.
 - Bakgrund: en flygtur genom en bando. Scrollen driver kameran framåt.
 - OSD i Betaflight-stil: batteriet (6S) laddas ur med scrollen, timern är tiden på sidan och spakarna visar vad
   drönaren gör.

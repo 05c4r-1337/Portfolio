@@ -25,6 +25,9 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 const DRIFT = 0.015 // idle sideways sway, as a fraction of the text width
 const CLEARANCE = 14 // px between the prop tips and the text
 const SWAY_Y = 0.15 // idle vertical sway, as a fraction of the quad's radius
+const LEAVE = 0.6 // screens of scrolling it takes the quad to get from the hero to the right edge
+const ROOMY = 130 // px of empty margin that fits a whole quad beside the content
+const CARRY = 0.88 // how much of the scrolling the quad follows at once; the spring catches up with the rest
 
 async function loadFonts(text: string) {
   const fonts = ['italic 800 16px "Archivo Variable"', '400 16px "Inter Variable"', '600 16px "Inter Variable"', '500 12px "JetBrains Mono"']
@@ -108,9 +111,10 @@ function setupHero(profile: Portfolio['profile']) {
   let width = 0
   let radius = 0
   let home = { x: 0, y: 0 }
+  let wing = { x: 0, y: 0, r: 0, clear: false } // where it follows along once you scroll, in viewport px
   let homeHeight = 0 // hero text height with the quad resting at home
   let shownHeight = -1
-  const obstacleAt = (x: number, y: number): Circle | null => (scene ? { x, y, r: radius + CLEARANCE } : null)
+  const obstacleAt = (x: number, y: number, r: number): Circle | null => (scene ? { x, y, r: r + CLEARANCE } : null)
 
   const configure = () => {
     width = root.clientWidth
@@ -144,7 +148,29 @@ function setupHero(profile: Portfolio['profile']) {
 
     radius = narrow ? Math.min(width * 0.24, 105) : Math.min(Math.max(Math.min(vw, vh) * 0.17, 110), 220)
     home = findHome(blocks, vh)
-    homeHeight = flow.layout(width, obstacleAt(home.x, home.y)).height
+    homeHeight = flow.layout(width, obstacleAt(home.x, home.y, radius)).height
+    wing = findWing(vh)
+  }
+  // Beside the content where the margin is wide enough, otherwise small and half outside the right edge.
+  function findWing(vh: number) {
+    const right = document.documentElement.clientWidth
+    const edge = $('#project-grid').getBoundingClientRect().right
+    const margin = right - edge
+    if (margin >= ROOMY) return { x: edge + margin / 2, y: vh * 0.5, r: Math.min(radius * 0.75, margin * 0.38), clear: true }
+    const r = Math.min(Math.max(radius * 0.45, 40), 80)
+    return { x: right - r * 0.1, y: vh * 0.5, r, clear: false }
+  }
+  /** Where the quad belongs at a scroll position, in hero text coordinates, and how big it is there. */
+  function station(scroll: number, rect: DOMRect) {
+    const p = reducedMotion ? 0 : Math.min(1, Math.max(0, scroll) / (window.innerHeight * LEAVE))
+    const s = p * p * (3 - 2 * p)
+    const mix = (a: number, b: number) => a + (b - a) * s
+    return {
+      x: mix(home.x, wing.x - rect.left),
+      y: mix(home.y, scroll + wing.y - (rect.top + window.scrollY)),
+      r: mix(radius, wing.r),
+      swayX: mix(width * DRIFT, wing.r * 0.08),
+    }
   }
   // Pick where the quad hovers. Layout is cheap, so just try a grid of spots and keep the best one:
   // the name must be left alone (even with the quad swaying), the intro should
@@ -179,10 +205,12 @@ function setupHero(profile: Portfolio['profile']) {
 
   // Quad physics: a damped spring towards its hover spot, or towards the pointer while dragged.
   // It flies in from the right on load.
-  const pos = reducedMotion ? { ...home } : { x: width + radius * 3, y: home.y }
+  const first = station(window.scrollY, root.getBoundingClientRect())
+  const pos = reducedMotion ? { ...home } : { x: width + radius * 3, y: first.y }
+  let size = first.r // current prop-tip radius
   const vel = { x: 0, y: 0 }
   const lean = { x: 0, z: 0 }
-  const pointer = { x: 0, y: 0 }
+  const pointer = { x: 0, y: 0 } // in the viewport, so a drag holds while the page scrolls
   const tricks = new TrickPlayer()
   const osd = new Osd($('#osd'))
   let dragging = false
@@ -194,36 +222,41 @@ function setupHero(profile: Portfolio['profile']) {
     const r = root.getBoundingClientRect()
     return { x: e.clientX - r.left, y: e.clientY - r.top }
   }
-  const overQuad = (p: { x: number; y: number }) => Math.hypot(p.x - pos.x, p.y - pos.y) < radius
+  const overQuad = (p: { x: number; y: number }) => Math.hypot(p.x - pos.x, p.y - pos.y) < size
+  // Below the hero the quad is behind the content, which keeps its clicks and text selection.
+  const reachable = (e: PointerEvent) => {
+    const el = e.target
+    if (!scene || !(el instanceof Element) || el.closest('a, button')) return false
+    return hero.contains(el) || !el.closest('.nav, .card, .footer, p, h2, h3, li, label')
+  }
 
-  hero.addEventListener('pointermove', e => {
-    const p = local(e)
-    pointer.x = p.x
-    pointer.y = p.y
-    hero.classList.toggle('quad-hover', dragging || (scene !== null && overQuad(p)))
+  const page = document.documentElement
+  window.addEventListener('pointermove', e => {
+    pointer.x = e.clientX
+    pointer.y = e.clientY
+    page.classList.toggle('quad-hover', dragging || (reachable(e) && overQuad(local(e))))
   })
-  hero.addEventListener('pointerdown', e => {
+  window.addEventListener('pointerdown', e => {
     const p = local(e)
-    if (!scene || (e.target as HTMLElement).closest('a, button') || !overQuad(p)) return
+    if (!reachable(e) || !overQuad(p)) return
     dragging = true
     calm = false
-    pointer.x = p.x
-    pointer.y = p.y
+    pointer.x = e.clientX
+    pointer.y = e.clientY
     grabOffset = { x: pos.x - p.x, y: pos.y - p.y }
-    grabbedAt = { ...p, time: e.timeStamp }
-    hero.setPointerCapture(e.pointerId)
-    hero.classList.add('quad-drag')
+    grabbedAt = { x: e.clientX, y: e.clientY, time: e.timeStamp }
+    document.body.setPointerCapture(e.pointerId)
+    page.classList.add('quad-drag')
     e.preventDefault()
   })
-  const release = () => { dragging = false; hero.classList.remove('quad-drag') }
-  hero.addEventListener('pointerup', e => {
+  const release = () => { dragging = false; page.classList.remove('quad-drag') }
+  window.addEventListener('pointerup', e => {
     if (!dragging) return
     release()
-    const p = local(e)
     // A press that didn't go anywhere is a click.
-    if (Math.hypot(p.x - grabbedAt.x, p.y - grabbedAt.y) < 6 && e.timeStamp - grabbedAt.time < 400) tricks.start()
+    if (Math.hypot(e.clientX - grabbedAt.x, e.clientY - grabbedAt.y) < 6 && e.timeStamp - grabbedAt.time < 400) tricks.start()
   })
-  hero.addEventListener('pointercancel', release)
+  window.addEventListener('pointercancel', release)
   $('#trick').addEventListener('click', () => tricks.start())
 
   const clamp = (n: number, max: number) => Math.max(-max, Math.min(max, n))
@@ -242,12 +275,24 @@ function setupHero(profile: Portfolio['profile']) {
     const dt = seconds * 60 // in 60 Hz frames
     last = now
 
-    let target = { ...home }
+    const rect = root.getBoundingClientRect()
+    const scroll = window.scrollY
+    const at0 = station(lastScroll, rect)
+    const spot = station(scroll, rect)
+    size = spot.r
+    let target = { x: spot.x, y: spot.y }
     if (!reducedMotion) {
-      target.x += Math.sin(t * 0.37) * width * DRIFT
-      target.y += Math.cos(t * 0.29) * radius * SWAY_Y
+      target.x += Math.sin(t * 0.37) * spot.swayX
+      target.y += Math.cos(t * 0.29) * size * SWAY_Y
     }
-    if (dragging) target = { x: pointer.x + grabOffset.x, y: pointer.y + grabOffset.y }
+    if (dragging) target = { x: pointer.x - rect.left + grabOffset.x, y: pointer.y - rect.top + grabOffset.y }
+    else {
+      // Scrolling takes the quad along, a little late, but never more than its own size behind.
+      const down = spot.y - at0.y
+      const behind = (at0.y - pos.y) * Math.sign(down)
+      pos.x += (spot.x - at0.x) * CARRY
+      pos.y += down * (behind > size ? 1 : CARRY)
+    }
 
     const k = dragging ? 0.35 : 0.045
     const damp = dragging ? 0.55 : calm ? 0.62 : 0.86
@@ -260,47 +305,47 @@ function setupHero(profile: Portfolio['profile']) {
     const follow = 1 - Math.pow(0.8, dt)
     lean.z += (clamp(-vel.x * 0.05, 1.1) - lean.z) * follow
     lean.x += (clamp(vel.y * 0.03, 0.6) - lean.x) * follow
-    scrollSpeed += ((window.scrollY - lastScroll) / Math.max(dt, 0.1) - scrollSpeed) * follow
-    lastScroll = window.scrollY
+    scrollSpeed += ((scroll - lastScroll) / Math.max(dt, 0.1) - scrollSpeed) * follow
+    lastScroll = scroll
 
     const pose = tricks.step(seconds)
-    const at = { x: pos.x + pose.dx * radius, y: pos.y + pose.dy * radius }
+    const at = { x: pos.x + pose.dx * size, y: pos.y + pose.dy * size }
 
     const speed = Math.hypot(vel.x, vel.y)
-    const rect = root.getBoundingClientRect()
     const visible = rect.bottom > -radius * 2 && rect.top < window.innerHeight + radius
 
     if (visible || shownHeight < 0 || !scene) {
       // Never shorter than the resting layout, so content below doesn't jump while the quad drifts.
-      const h = Math.ceil(Math.max(homeHeight, flow.render(width, obstacleAt(at.x, at.y), follow)))
+      const h = Math.ceil(Math.max(homeHeight, flow.render(width, obstacleAt(at.x, at.y, size), follow)))
       if (h !== shownHeight) { shownHeight = h; root.style.height = `${h}px` }
     }
 
     const throttle = Math.max(0, Math.min(1, 0.35 + speed * 0.02 - vel.y * 0.02 + Math.abs(scrollSpeed) * 0.012 + (tricks.name ? 0.3 : 0)))
     if (scene) {
+      // The building steps back behind the reading sections, and the quad with it where it has to share space with them.
+      const back = 0.6 * Math.min(1, scroll / (window.innerHeight * 0.8))
       scene.frame({
         dt: reducedMotion && !tricks.name ? 0 : seconds,
         x: rect.left + at.x,
         y: rect.top + at.y,
-        r: radius,
+        r: size,
         lean,
         trick: pose,
         throttle,
-        travel: reducedMotion ? 0 : t * 0.7 + window.scrollY * 0.012,
+        travel: reducedMotion ? 0 : t * 0.7 + scroll * 0.012,
+        veil: wing.clear && !reducedMotion ? back : 0,
         camera: reducedMotion
           ? { roll: 0, pitch: 0 }
-          : { roll: clamp((pos.x - home.x) / Math.max(width, 1), 1) * -0.35, pitch: clamp(-scrollSpeed * 0.0015, 0.08) },
+          : { roll: clamp((pos.x - spot.x) / Math.max(width, 1), 1) * -0.35, pitch: clamp(-scrollSpeed * 0.0015, 0.08) },
       })
-      // Step back behind the reading sections.
-      canvas.style.opacity = (1 - 0.6 * Math.min(1, window.scrollY / (window.innerHeight * 0.8))).toFixed(3)
+      canvas.style.opacity = (wing.clear && !reducedMotion ? 1 : 1 - back).toFixed(3)
     }
 
     // Stick positions are rates, so tricks show up as how fast the rotation changes.
     const rate = (n: number, prev: number) => (seconds > 0 ? (n - prev) / seconds / 12 : 0)
-    const page = document.documentElement
     osd.update(
       t,
-      Math.max(0, Math.min(1, window.scrollY / Math.max(1, page.scrollHeight - window.innerHeight))),
+      Math.max(0, Math.min(1, scroll / Math.max(1, page.scrollHeight - window.innerHeight))),
       {
         throttle,
         yaw: tricks.name ? rate(pose.yaw, trickYaw) : 0,

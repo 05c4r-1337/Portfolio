@@ -17,6 +17,7 @@ export type FrameState = {
   trick: Attitude // extra rotation around the quad's own axes
   throttle: number // 0..1
   travel: number // how far we have flown through the building
+  veil: number // 0..1, how much the building is dimmed behind the quad
   camera: { roll: number; pitch: number }
 }
 
@@ -28,6 +29,9 @@ export class FlightScene {
   private quad = new Quad()
   private lean = new THREE.Group()
   private view = new THREE.Group()
+  private veilScene = new THREE.Scene()
+  private veilCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+  private veil = new THREE.MeshBasicMaterial({ color: '#0b0a09', transparent: true, depthTest: false, depthWrite: false }) // --bg
   private width = 1
   private height = 1
 
@@ -53,6 +57,7 @@ export class FlightScene {
     this.view.add(this.quad.root)
     this.lean.add(this.view)
     this.scene.add(this.lean)
+    this.veilScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.veil))
   }
 
   resize(w: number, h: number) {
@@ -81,6 +86,8 @@ export class FlightScene {
 
     this.renderer.clear()
     this.renderer.render(this.bando.scene, this.bando.camera)
+    this.veil.opacity = s.veil
+    if (s.veil > 0) this.renderer.render(this.veilScene, this.veilCamera)
     this.renderer.clearDepth()
     if (s.y > -s.r * 2 && s.y < this.height + s.r * 2) this.renderer.render(this.scene, this.camera)
   }

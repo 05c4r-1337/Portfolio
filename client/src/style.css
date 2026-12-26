@@ -73,8 +73,8 @@ main, .nav, .footer { position: relative; z-index: 1; }
   padding: clamp(110px, 17vh, 180px) var(--pad) 80px;
   touch-action: pan-y;
 }
-.hero.quad-hover { cursor: grab; }
-.hero.quad-drag { cursor: grabbing; user-select: none; }
+.quad-hover { cursor: grab; }
+.quad-drag { cursor: grabbing; user-select: none; }
 
 .eyebrow {
   margin: 0 0 28px; text-wrap: balance;
